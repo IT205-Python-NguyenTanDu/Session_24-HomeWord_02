@@ -1,0 +1,51 @@
+PHÂN TÍCH LỖI (CODE REVIEW)
+1. Nếu để thuộc tính points tự do (public), hậu quả đối với cơ sở dữ liệu và các phép toán cộng trừ điểm sau này là gì?
+=>  Nếu points là thuộc tính public thì bất kỳ phần nào của chương trình cũng có thể thay đổi giá trị của nó.
+    Ví dụ:
+    card1.points = -50
+    hoặc
+    card1.points = "một trăm"
+    Điều này có thể làm dữ liệu điểm thưởng bị sai lệch, gây mất tính toàn vẹn dữ liệu. Ngoài ra, các phép toán cộng trừ điểm sau này có thể phát sinh lỗi.
+    Ví dụ:
+    card1.points = "một trăm"
+    card1.add_points(10)
+    sẽ gây ra lỗi TypeError vì Python không thể cộng chuỗi với số nguyên.
+
+2. Khi ta che giấu points thành __points, người dùng không thể gán giá trị được nữa. Để tạo ra một "bộ lọc" kiểm tra dữ liệu trước khi cho phép gán giá trị mới vào __points, ta cần sử dụng Decorator nào?
+=>  Ta cần sử dụng:
+    @points.setter
+    Decorator này hoạt động cùng với @property để kiểm soát việc gán giá trị cho thuộc tính.
+    Thông qua setter, ta có thể kiểm tra:
+    * Giá trị phải là kiểu int.
+    * Giá trị phải lớn hơn hoặc bằng 0.
+    Nếu dữ liệu không hợp lệ thì từ chối cập nhật.
+
+3. Tại sao việc truyền tham số self vào hàm is_eligible_for_voucher lại bị coi là dư thừa và thiết kế tồi?
+=>  Hàm is_eligible_for_voucher chỉ kiểm tra:
+    bill_amount >= 200000
+    Hàm này không sử dụng bất kỳ thuộc tính nào của đối tượng như:
+    self.customer_name
+    self.points
+    Do đó việc truyền self là không cần thiết.
+    Điều này làm cho người dùng bắt buộc phải tạo object chỉ để gọi một hàm kiểm tra đơn giản, gây thiết kế kém linh hoạt và không đúng mục đích của Instance Method.
+
+4. Để hàm is_eligible_for_voucher hoạt động như một hàm tiện ích độc lập bên trong Class, ta cần dùng Decorator nào? Sự khác biệt giữa Decorator này và @classmethod là gì?
+=>  Ta cần sử dụng:
+    @staticmethod
+    Ví dụ:
+    @staticmethod
+    def is_eligible_for_voucher(bill_amount):
+    return bill_amount >= 200000
+    Khi đó có thể gọi:
+    MemberCard.is_eligible_for_voucher(250000)
+    mà không cần tạo object.
+    Sự khác biệt:
+    * @staticmethod:
+      * Không nhận self.
+      * Không nhận cls.
+      * Không truy cập Instance Attribute.
+      * Không truy cập Class Attribute.
+    * @classmethod:
+      * Nhận tham số cls.
+      * Có thể truy cập và thay đổi Class Attribute.
+      * Thường dùng để thao tác dữ liệu chung của toàn bộ lớp.
